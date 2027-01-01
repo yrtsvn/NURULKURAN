@@ -8,19 +8,24 @@
 <meta name="theme-color" content="#0b3d2e">
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js")}</script>
 <style>
-  html,body{margin:0;height:100%;background:#0b3d2e;color:#f3d98b;font-family:sans-serif}
-  #ekran{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+  html,body{margin:0;min-height:100%;background:#0b3d2e;color:#f3d98b;font-family:sans-serif}
+  #ust{min-height:55vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
   h1{font-size:12vw;margin:0}
   p{font-size:7vw;color:#fff}
+  #liste{display:flex;flex-wrap:wrap;gap:8px;padding:10px 10px 40px;justify-content:center}
+  #liste button{font-size:5vw;padding:10px 14px;border:0;border-radius:10px;background:#f3d98b;color:#0b3d2e}
 </style>
 </head>
 <body>
-<div id="ekran">
+<div id="ust">
   <h1>NURULKURAN</h1>
   <p id="durum">Dokun ve sure adını söyle</p>
 </div>
+<div id="liste"></div>
 <script>
 const isimler=["Fatiha","Bakara","Al-i Imran","Nisa","Maide","Enam","Araf","Enfal","Tevbe","Yunus","Hud","Yusuf","Rad","Ibrahim","Hicr","Nahl","Isra","Kehf","Meryem","Taha","Enbiya","Hac","Muminun","Nur","Furkan","Suara","Neml","Kasas","Ankebut","Rum","Lokman","Secde","Ahzab","Sebe","Fatir","Yasin","Saffat","Sad","Zumer","Mumin","Fussilet","Sura","Zuhruf","Duhan","Casiye","Ahkaf","Muhammed","Fetih","Hucurat","Kaf","Zariyat","Tur","Necm","Kamer","Rahman","Vakia","Hadid","Mucadele","Hasr","Mumtehine","Saff","Cuma","Munafikun","Tegabun","Talak","Tahrim","Mulk","Kalem","Hakka","Mearic","Nuh","Cin","Muzzemmil","Muddessir","Kiyame","Insan","Murselat","Nebe","Naziat","Abese","Tekvir","Infitar","Mutaffifin","Insikak","Buruc","Tarik","Ala","Gasiye","Fecr","Beled","Sems","Leyl","Duha","Insirah","Tin","Alak","Kadir","Beyyine","Zilzal","Adiyat","Karia","Tekasur","Asr","Humeze","Fil","Kureys","Maun","Kevser","Kafirun","Nasr","Tebbet","Ihlas","Felak","Nas"];
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
 function sade(s){
   return s.toLowerCase().replace(/ı/g,"i").replace(/ş/g,"s").replace(/ç/g,"c")
@@ -50,7 +55,6 @@ function cal(url){
 
 function dinle(){
   return new Promise(cevap=>{
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     const r=new SR(); r.lang="tr-TR";
     r.onresult=e=>cevap(e.results[0][0].transcript);
     r.onerror=()=>cevap("");
@@ -78,6 +82,8 @@ async function sureAc(no, benim){
     if(benim!==oturum) return;
     await soyle(meal[i].text);
     if(benim!==oturum) return;
+
+    if(!SR){ i++; continue; }
 
     let komut="", deneme=0;
     while(!komut && deneme<3 && benim===oturum){
@@ -111,6 +117,10 @@ async function baslat(){
   speechSynthesis.cancel();
   oturum++;
   const benim=oturum;
+  if(!SR){
+    durum.textContent="Aşağıdan sure seç";
+    return;
+  }
   durum.textContent="Dinliyorum...";
   await soyle("Hangi sureyi okuyayım?");
   const soz=await dinle();
@@ -124,7 +134,20 @@ async function baslat(){
   sureAc(no, benim);
 }
 
-document.body.addEventListener("click",baslat);
+const liste=document.getElementById("liste");
+isimler.forEach((ad,i)=>{
+  const b=document.createElement("button");
+  b.textContent=(i+1)+". "+ad;
+  b.addEventListener("click",e=>{
+    e.stopPropagation();
+    speechSynthesis.cancel();
+    oturum++;
+    sureAc(i+1, oturum);
+  });
+  liste.appendChild(b);
+});
+
+document.getElementById("ust").addEventListener("click",baslat);
 </script>
 </body>
 </html>
