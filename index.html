@@ -12,6 +12,9 @@
   #ekran{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
   h1{font-size:12vw;margin:0}
   p{font-size:7vw;color:#fff}
+  #kayit{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#0b3d2e;flex-direction:column}
+  #kayit iframe{width:100%;height:60%;border:0}
+  #dur{flex:1;display:flex;align-items:center;justify-content:center;font-size:14vw;color:#0b3d2e;background:#f3d98b}
 </style>
 </head>
 <body>
@@ -19,8 +22,14 @@
   <h1>NURULKURAN</h1>
   <p id="durum">Dokun ve sure adını söyle</p>
 </div>
+<div id="kayit">
+  <div id="video"></div>
+  <div id="dur">DUR</div>
+</div>
 <script>
 const isimler=["Fatiha","Bakara","Al-i Imran","Nisa","Maide","Enam","Araf","Enfal","Tevbe","Yunus","Hud","Yusuf","Rad","Ibrahim","Hicr","Nahl","Isra","Kehf","Meryem","Taha","Enbiya","Hac","Muminun","Nur","Furkan","Suara","Neml","Kasas","Ankebut","Rum","Lokman","Secde","Ahzab","Sebe","Fatir","Yasin","Saffat","Sad","Zumer","Mumin","Fussilet","Sura","Zuhruf","Duhan","Casiye","Ahkaf","Muhammed","Fetih","Hucurat","Kaf","Zariyat","Tur","Necm","Kamer","Rahman","Vakia","Hadid","Mucadele","Hasr","Mumtehine","Saff","Cuma","Munafikun","Tegabun","Talak","Tahrim","Mulk","Kalem","Hakka","Mearic","Nuh","Cin","Muzzemmil","Muddessir","Kiyame","Insan","Murselat","Nebe","Naziat","Abese","Tekvir","Infitar","Mutaffifin","Insikak","Buruc","Tarik","Ala","Gasiye","Fecr","Beled","Sems","Leyl","Duha","Insirah","Tin","Alak","Kadir","Beyyine","Zilzal","Adiyat","Karia","Tekasur","Asr","Humeze","Fil","Kureys","Maun","Kevser","Kafirun","Nasr","Tebbet","Ihlas","Felak","Nas"];
+
+const videolar={2:"M6JLSFiHzT0"};
 
 function sade(s){
   return s.toLowerCase().replace(/ı/g,"i").replace(/ş/g,"s").replace(/ç/g,"c")
@@ -29,7 +38,24 @@ function sade(s){
 }
 
 const durum=document.getElementById("durum");
+const kayit=document.getElementById("kayit");
+const video=document.getElementById("video");
 let oturum=0;
+
+function videoAc(id){
+  video.innerHTML='<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+  kayit.style.display="flex";
+}
+function videoKapat(){
+  video.innerHTML="";
+  kayit.style.display="none";
+}
+document.getElementById("dur").addEventListener("click",e=>{
+  e.stopPropagation();
+  oturum++;
+  videoKapat();
+  durum.textContent="Durdu. Dokun";
+});
 
 function soyle(metin){
   return new Promise(bitti=>{
@@ -111,6 +137,7 @@ async function baslat(){
   speechSynthesis.cancel();
   oturum++;
   const benim=oturum;
+  videoKapat();
   durum.textContent="Dinliyorum...";
   await soyle("Hangi sureyi okuyayım?");
   const soz=await dinle();
@@ -118,6 +145,11 @@ async function baslat(){
   if(!no){
     durum.textContent="Anlayamadım, dokun";
     await soyle("Anlayamadım. Ekrana dokunup tekrar söyle.");
+    return;
+  }
+  if(videolar[no]){
+    durum.textContent=isimler[no-1]+" suresi";
+    videoAc(videolar[no]);
     return;
   }
   await soyle(isimler[no-1]+" suresi.");
